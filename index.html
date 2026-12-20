@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>POMTV LIVE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b12;color:white;font-family:Arial,sans-serif}
+header{padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:23px;font-weight:900;color:#ffcf33}
+.live{font-size:11px;color:#ff5d91;font-weight:bold}
+main{width:100%;padding:10px}
+.screen{width:100%;max-width:1100px;margin:auto;aspect-ratio:16/9;position:relative;overflow:hidden;background:#050505;border:1px solid #34394e;border-radius:8px;box-shadow:0 10px 35px #0009}
+video{width:100%;height:100%;object-fit:contain;background:#000}
+.top{position:absolute;top:3%;left:2.5%;right:2.5%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.rumah{background:#171c2ce8;border-left:4px solid #ffcf33;padding:1.2% 2%;font-size:clamp(8px,1.5vw,16px);font-weight:900}
+.channel{display:flex;align-items:center;gap:7px;background:#171c2ce8;padding:1%;border-radius:6px}
+.logo{width:clamp(22px,4vw,44px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ff3288,#6345ec);font-size:clamp(10px,1.8vw,20px);font-weight:900;animation:logo 3s infinite}
+.nama{font-size:clamp(10px,2vw,21px);font-weight:900}
+.onair{font-size:clamp(6px,1vw,10px);color:#ff649e}
+.lower{position:absolute;bottom:12%;left:2.5%;max-width:75%;pointer-events:none}
+.label{background:#e83282;padding:5px 9px;font-size:clamp(7px,1.1vw,12px);font-weight:bold;display:inline-block}
+.judul{background:#171c2ce8;padding:1.2% 2%;border-left:4px solid #ffcf33;font-size:clamp(10px,2vw,22px);font-weight:bold}
+.ticker{position:absolute;bottom:0;width:100%;height:8%;min-height:15px;display:flex;align-items:center;background:linear-gradient(90deg,#a71b62,#3e287c,#087b9d);overflow:hidden;pointer-events:none}
+.ticker b{background:#171421;padding:0 2%;height:100%;display:flex;align-items:center;font-size:clamp(6px,1vw,11px)}
+.ticker span{white-space:nowrap;font-size:clamp(7px,1.2vw,13px);font-weight:bold;padding-left:100%;animation:jalan 22s linear infinite}
+.fullscreen-btn{position:absolute;right:10px;bottom:10%;z-index:5;border:0;border-radius:6px;padding:7px 12px;background:#111b;color:white;font-size:23px;cursor:pointer}
+@keyframes jalan{to{transform:translateX(-100%)}}
+@keyframes logo{50%{transform:scale(1.1) rotate(5deg)}}
+.screen:fullscreen{width:100vw;height:100vh;max-width:none;aspect-ratio:auto;border:0;border-radius:0;background:#000}
+.screen:fullscreen video{width:100%;height:100%;object-fit:contain}
+.screen:fullscreen .fullscreen-btn{bottom:15px}
+.info{max-width:1100px;margin:14px auto;padding:12px;background:#171c2c;border-radius:9px;color:#aeb8d0;font-size:12px}
+@media(min-width:700px){main{padding:20px}}
+@media(orientation:landscape) and (max-height:500px){header{display:none}main{padding:0}.screen{max-width:none;border-radius:0;border:0}.info{display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand">POMTV</div><div class="live">● LIVE CHANNEL</div></header>
+<main>
+<div class="screen" id="screen">
+ <video id="player" controls playsinline preload="metadata"></video>
+ <div class="top" id="top">
+  <div class="rumah" id="rumah">RUMAHNYA SOUND</div>
+  <div class="channel"><div class="logo" id="logo">P</div><div><div class="nama" id="channel">POMTV</div><div class="onair">● ON AIR</div></div></div>
+ </div>
+ <div class="lower" id="lower"><div class="label">SEDANG TAYANG</div><div class="judul" id="judul">NAMA TAYANGAN TV</div></div>
+ <div class="ticker" id="ticker"><b>POMTV INFO</b><span id="running">SELAMAT DATANG DI POMTV • RUMAHNYA SOUND •</span></div>
+ <button class="fullscreen-btn" id="fullscreenBtn" aria-label="Layar penuh">⛶</button>
+</div>
+<div class="info">POMTV LIVE • RUMAHNYA SOUND • MUSIC TELEVISION</div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyDIYkGKaM5EprKr5FZef_xfIM1dHTcSc4I",authDomain:"pomtv-4d147.firebaseapp.com",databaseURL:"https://pomtv-4d147-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"pomtv-4d147",storageBucket:"pomtv-4d147.firebasestorage.app",messagingSenderId:"809893008018",appId:"1:809893008018:web:3fc6bd99718509b81e0c4b",measurementId:"G-LH389TL87L"};
+firebase.initializeApp(firebaseConfig);
+firebase.database().ref('pomtv/settings').on('value',snapshot=>{const s=snapshot.val();if(s)applySettings(s);},error=>console.error('Firebase:',error));
+const player=document.getElementById('player');
+const screen=document.getElementById('screen');
+document.getElementById('fullscreenBtn').onclick=async()=>{
+ try{
+  if(!document.fullscreenElement) await screen.requestFullscreen();
+  else await document.exitFullscreen();
+ }catch(e){alert('Mode layar penuh tidak didukung browser ini.')}
+};
+document.addEventListener('fullscreenchange',()=>{
+ document.getElementById('fullscreenBtn').textContent=document.fullscreenElement?'×':'⛶';
+});
+function applySettings(s){
+ document.getElementById('channel').textContent=s.channel||'POMTV';
+ document.getElementById('rumah').textContent=s.rumah||'RUMAHNYA SOUND';
+ document.getElementById('judul').textContent=s.judul||'NAMA TAYANGAN TV';
+ document.getElementById('running').textContent=s.running||'SELAMAT DATANG DI POMTV';
+}
+// Pengaturan diterima langsung dari Firebase Realtime Database.
+</script>
+</body>
+</html>
